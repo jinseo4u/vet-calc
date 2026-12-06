@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vet Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7f8; --card: #ffffff; --ink: #1d2b33; --muted: #5f6f78;
+    --brand: #0f7c86; --brand-soft: #e3f2f3; --line: #d9e2e5;
+    --warn: #b4441b; --warn-soft: #fdeee7; --ok: #2d7a3e; --ok-soft: #e8f4ea;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+         background: var(--bg); color: var(--ink); line-height: 1.55; }
+  header { background: var(--brand); color: #fff; }
+  .bar { max-width: 860px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 12px; }
+  .bar a { color: #fff; text-decoration: none; font-weight: 700; font-size: 1.15rem; letter-spacing: .3px; }
+  .bar nav { margin-left: auto; display: flex; gap: 6px; }
+  .bar nav a { font-weight: 500; font-size: .95rem; padding: 6px 12px; border-radius: 6px; }
+  .bar nav a.active, .bar nav a:hover { background: rgba(255,255,255,.18); }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 2rem; margin: 0 0 8px; }
+  h2 { font-size: 1.5rem; margin: 0 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 26px; }
+  .menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .menu a { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+            padding: 22px; text-decoration: none; color: inherit; transition: border-color .15s, box-shadow .15s; }
+  .menu a:hover { border-color: var(--brand); box-shadow: 0 4px 14px rgba(15,124,134,.12); }
+  .menu .tag { display: inline-block; background: var(--brand-soft); color: var(--brand); font-weight: 700;
+               border-radius: 6px; padding: 2px 10px; font-size: .85rem; }
+  .menu h3 { margin: 10px 0 6px; font-size: 1.2rem; }
+  .menu p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .menu .go { margin-top: 14px; color: var(--brand); font-weight: 600; font-size: .95rem; }
+  .divider { height: 2px; background: var(--brand); width: 60px; margin: 10px 0 22px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .card h3 { margin: 0 0 14px; font-size: 1.1rem; text-align: center; }
+  label { display: block; font-weight: 600; font-size: .95rem; margin: 0 0 6px; }
+  input { width: 100%; font-size: 1.15rem; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+          background: #fff; color: var(--ink); }
+  input:focus { outline: 2px solid var(--brand); outline-offset: 0; border-color: var(--brand); }
+  input[readonly] { background: var(--brand-soft); border-color: transparent; font-weight: 700; color: var(--brand); }
+  .field { margin-bottom: 14px; }
+  .note { font-size: .9rem; color: var(--muted); margin-top: 18px; }
+  .msg { margin-top: 10px; font-size: .9rem; border-radius: 8px; padding: 8px 12px; display: none; }
+  .msg.show { display: block; }
+  .msg.warn { background: var(--warn-soft); color: var(--warn); }
+  .msg.ok { background: var(--ok-soft); color: var(--ok); }
+  .formula { font-family: Consolas, Menlo, monospace; font-size: .88rem; background: #eef3f4; border-radius: 6px;
+             padding: 2px 6px; }
+  .src { font-size: .85rem; color: var(--muted); margin-top: 26px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .src a { color: var(--brand); }
+  .back { display: inline-block; margin-bottom: 16px; color: var(--brand); text-decoration: none; font-weight: 600; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a href="#home">🐾 Vet Calculator</a>
+    <nav>
+      <a href="#bsa" data-nav="bsa">BSA</a>
+      <a href="#lvidd" data-nav="lvidd">LVIDDn</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="view-home">
+    <h1>Vet Calculator</h1>
+    <p class="lead">개와 고양이 진료에 자주 쓰는 두 가지 계산을 한곳에서 바로 할 수 있는 계산기입니다.
+      체중(kg)을 입력하면 결과가 즉시 계산됩니다. 아래 메뉴에서 계산할 항목을 고르세요.</p>
+    <div class="menu">
+      <a href="#bsa">
+        <span class="tag">BSA</span>
+        <h3>체표면적 계산기</h3>
+        <p>체중(kg)을 체표면적(BSA, m²)으로 변환합니다. 항암제 등 BSA 기준 약물 용량 계산에 사용합니다. 개·고양이 모두 지원.</p>
+        <div class="go">계산하기 →</div>
+      </a>
+      <a href="#lvidd">
+        <span class="tag">LVIDDn</span>
+        <h3>좌심실 확장 계산기 (MVD)</h3>
+        <p>개의 체중에서 LVIDDN 1.7(ACVIM B2 기준)에 해당하는 LVIDd(mm)를 계산하고, 측정한 LVIDd로 LVIDDN을 구합니다.</p>
+        <div class="go">계산하기 →</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- BSA -->
+  <section id="view-bsa" hidden>
+    <a class="back" href="#home">← 메인 메뉴</a>
+    <h2>Weight (kg) to Body Surface Area (BSA) Calculator</h2>
+    <div class="divider"></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>🐶 Dog</h3>
+        <div class="field">
+          <label for="bsa-dog-kg">Dog (KG)</label>
+          <input id="bsa-dog-kg" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 10">
+        </div>
+        <div class="field">
+          <label for="bsa-dog-out">BSA m²</label>
+          <input id="bsa-dog-out" type="text" readonly tabindex="-1">
+        </div>
+        <div class="msg warn" id="bsa-dog-msg"></div>
+      </div>
+      <div class="card">
+        <h3>🐱 Cat</h3>
+        <div class="field">
+          <label for="bsa-cat-kg">Cat (KG)</label>
+          <input id="bsa-cat-kg" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 4">
+        </div>
+        <div class="field">
+          <label for="bsa-cat-out">BSA m²</label>
+          <input id="bsa-cat-out" type="text" readonly tabindex="-1">
+        </div>
+        <div class="msg warn" id="bsa-cat-msg"></div>
+      </div>
+    </div>
+    <p class="note">공식: <span class="formula">BSA(m²) = K × (체중 g)<sup>2/3</sup> ÷ 10,000</span>
+      &nbsp;— 개 K = 10.1, 고양이 K = 10.0 · 소수점 셋째 자리까지 표시</p>
+    <p class="src">공식 출처: <a href="https://chemopet.co.uk/bsa-calculator/" target="_blank" rel="noopener">Chemopet BSA Calculator</a>.
+      계산은 이 앱에서 직접 합니다.</p>
+  </section>
+
+  <!-- LVIDD -->
+  <section id="view-lvidd" hidden>
+    <a class="back" href="#home">← 메인 메뉴</a>
+    <h2>Left Ventricular Enlargement Calculator for MVD</h2>
+    <div class="divider"></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Abnormal LVIDd (cut-off)</h3>
+        <div class="field">
+          <label for="lv-kg">Weight (Kg)</label>
+          <input id="lv-kg" type="number" inputmode="decimal" min="0" step="any" placeholder="Weight (Kg)">
+        </div>
+        <div class="field">
+          <label for="lv-out">Abnormal LVIDd (mm)</label>
+          <input id="lv-out" type="text" readonly tabindex="-1">
+        </div>
+        <div class="msg warn" id="lv-msg"></div>
+      </div>
+      <div class="card">
+        <h3>LVIDDN (측정값으로 계산)</h3>
+        <div class="field">
+          <label for="lvn-mm">Measured LVIDd (mm)</label>
+          <input id="lvn-mm" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 35">
+        </div>
+        <div class="field">
+          <label for="lvn-out">LVIDDN</label>
+          <input id="lvn-out" type="text" readonly tabindex="-1">
+        </div>
+        <div class="msg" id="lvn-msg"></div>
+      </div>
+    </div>
+    <p class="note">체중을 입력하면, 그 체중의 개에서 LVIDDN 1.7(ACVIM 점액성 승모판 질환 B2 단계 기준)에 해당하는
+      LVIDd 값을 보여줍니다. 측정한 LVIDd를 넣으면 LVIDDN과 기준(≥ 1.7) 충족 여부도 확인할 수 있습니다.<br>
+      공식: <span class="formula">Abnormal LVIDd(mm) = 10 × 1.7 × 체중<sup>0.294</sup></span> ·
+      <span class="formula">LVIDDN = LVIDd(cm) ÷ 체중<sup>0.294</sup></span> (Cornell 상대성장 스케일링, 70 kg 미만 개)</p>
+    <p class="src">공식 출처: <a href="https://www.vetartis.co.uk/left-ventricular-enlargement-calculator-for-mvd/" target="_blank" rel="noopener">VetArtis Left Ventricular Enlargement Calculator</a>.
+      계산은 이 앱에서 직접 합니다.</p>
+  </section>
+</main>
+
+<script src="calc.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- routing ----------
+  const views = ['home', 'bsa', 'lvidd'];
+  function route() {
+    const v = (location.hash || '#home').slice(1);
+    const cur = views.includes(v) ? v : 'home';
+    views.forEach((name) => { $('view-' + name).hidden = name !== cur; });
+    document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === cur));
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  function showMsg(el, text, kind) {
+    el.textContent = text || '';
+    el.className = 'msg' + (text ? ' show ' + (kind || 'warn') : '');
+  }
+  const isBlank = (s) => String(s).trim() === '';
+
+  // ---------- BSA ----------
+  function bindBsa(species) {
+    const inp = $('bsa-' + species + '-kg'), out = $('bsa-' + species + '-out'), msg = $('bsa-' + species + '-msg');
+    inp.addEventListener('input', () => {
+      if (isBlank(inp.value)) { out.value = ''; showMsg(msg, ''); return; }
+      const r = VetCalc.bsa(inp.value, species);
+      if (Number.isNaN(r)) { out.value = ''; showMsg(msg, '0보다 큰 체중(kg)을 입력하세요.'); return; }
+      out.value = r.toFixed(3);
+      showMsg(msg, '');
+    });
+  }
+  bindBsa('dog'); bindBsa('cat');
+
+  // ---------- LVIDd / LVIDDN ----------
+  const lvKg = $('lv-kg'), lvOut = $('lv-out'), lvMsg = $('lv-msg');
+  const lvnMm = $('lvn-mm'), lvnOut = $('lvn-out'), lvnMsg = $('lvn-msg');
+
+  function updateLv() {
+    if (isBlank(lvKg.value)) { lvOut.value = ''; showMsg(lvMsg, ''); }
+    else {
+      const r = VetCalc.abnormalLvidd(lvKg.value);
+      if (Number.isNaN(r)) { lvOut.value = ''; showMsg(lvMsg, '0보다 큰 체중(kg)을 입력하세요.'); }
+      else {
+        lvOut.value = String(Math.round(r * 10) / 10);
+        showMsg(lvMsg, parseFloat(lvKg.value) >= 70 ? '이 공식(Cornell 스케일링)은 70 kg 미만의 개에 적용됩니다.' : '');
+      }
+    }
+    updateLvn();
+  }
+
+  function updateLvn() {
+    if (isBlank(lvnMm.value)) { lvnOut.value = ''; showMsg(lvnMsg, ''); return; }
+    if (isBlank(lvKg.value)) { lvnOut.value = ''; showMsg(lvnMsg, '왼쪽에 체중(kg)을 먼저 입력하세요.', 'warn'); return; }
+    const r = VetCalc.lviddn(lvnMm.value, lvKg.value);
+    if (Number.isNaN(r)) { lvnOut.value = ''; showMsg(lvnMsg, '0보다 큰 값을 입력하세요.', 'warn'); return; }
+    lvnOut.value = r.toFixed(2);
+    if (r >= VetCalc.LVIDDN_CUTOFF) showMsg(lvnMsg, 'LVIDDN ≥ 1.7 — 좌심실 확장 기준 충족 (B2 기준 중 하나)', 'warn');
+    else showMsg(lvnMsg, 'LVIDDN < 1.7 — 좌심실 확장 기준 미충족', 'ok');
+  }
+
+  lvKg.addEventListener('input', updateLv);
+  lvnMm.addEventListener('input', updateLvn);
+})();
+</script>
+</body>
+</html>
